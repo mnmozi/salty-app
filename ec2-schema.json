@@ -1,0 +1,558 @@
+{
+  "name": "ec2_terragrunt_input_file",
+  "description": "create a ec2 input file with this schema",
+  "strict": true,
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "ec2": {
+      "additionalProperties": false,
+      "description": "Configuration for EC2 instances.",
+      "type": "object",
+      "properties": {
+        "secrets_names": {
+          "type": [
+            "array"
+          ],
+          "description": "List of secret names required by the application. Default to empty array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_tags": {
+          "type": "object",
+          "description": "Mandatory tags that must be applied to all resources. if not induced from prompt default to USER_ERROR",
+          "additionalProperties": false,
+          "properties": {
+            "project": {
+              "type": "string",
+              "description": "The project name."
+            },
+            "component": {
+              "type": "string",
+              "description": "The component name."
+            }
+          },
+          "required": [
+            "project",
+            "component"
+          ]
+        },
+        "ami": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Only add if the user specified id in the prompt."
+        },
+        "ami_inputs": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Map containing all inputs for AMI selection, only if the user specified info about the ami.",
+          "additionalProperties": false,
+          "properties": {
+            "executable_users": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "description": "List of users allowed to use the AMI. Defaults to ['self'] if not provided.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "most_recent": {
+              "type": "boolean",
+              "description": "Indicates whether to select the most recent AMI. Defaults to true."
+            },
+            "owners": {
+              "type": "array",
+              "description": "List of AMI owners. Defaults to null.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ami_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Name of the AMI to search for. Defaults to null if not specified."
+            },
+            "filters": {
+              "type": "array",
+              "description": "List of filters for AMI selection.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Filter name for AMI selection."
+                  },
+                  "values": {
+                    "type": "array",
+                    "description": "List of values associated with the filter.",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "values"
+                ]
+              }
+            }
+          },
+          "required": [
+            "executable_users",
+            "most_recent",
+            "owners",
+            "ami_name",
+            "filters"
+          ]
+        },
+        "instance_type": {
+          "type": "string",
+          "description": "default to t3.small"
+        },
+        "associate_public_ip_address": {
+          "type": "boolean",
+          "description": "Specifies whether the instance should have a public IP address."
+        },
+        "instance_initiated_shutdown_behavior": {
+          "type": "string",
+          "description": "Defines shutdown behavior for instances (e.g., stop, terminate)."
+        },
+        "key_name": {
+          "type": [
+            "string"
+          ],
+          "description": "Name of the SSH key pair used for accessing the instance. if key name can't be induced from prompt default to USER_ERROR."
+        },
+        "user_data": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Startup script executed when the instance launches, dont specify it if the user didn't pass commands to run."
+        },
+        "distro": {
+          "type": "string",
+          "description": "Operating system distribution (e.g., amazon-linux, ubuntu). Default to ubuntu"
+        },
+        "arch": {
+          "type": "string",
+          "description": "CPU architecture (e.g., x86_64, arm64). Default to x86_64"
+        },
+        "spot_enabled": {
+          "type": "boolean",
+          "description": "Enables use of spot instances for cost savings. Default to false"
+        },
+        "instance_interruption_behavior": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Action when a spot instance is interrupted (e.g., terminate, stop)."
+        },
+        "spot_instance_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Spot instance type (e.g., one-time, persistent)."
+        },
+        "valid_until": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Expiration date for persistent spot requests (ISO 8601 format)."
+        },
+        "metadata": {
+          "additionalProperties": false,
+          "type": "object",
+          "description": "Metadata options controlling instance metadata access.",
+          "required": [
+            "http_endpoint",
+            "http_tokens"
+          ],
+          "properties": {
+            "http_tokens": {
+              "type": "string",
+              "description": "Whether IMDSv2 tokens are required, Default to required"
+            },
+            "http_endpoint": {
+              "type": "string",
+              "description": "Enable or disable the HTTP endpoint. Default to enabled"
+            }
+          }
+        },
+        "root_block_device": {
+          "type": "object",
+          "description": "Configuration of the root block device for the instance.",
+          "additionalProperties": false,
+          "properties": {
+            "delete_on_termination": {
+              "type": "boolean",
+              "description": "Whether the volume is deleted on termination. Default to true"
+            },
+            "encrypted": {
+              "type": "boolean",
+              "description": "Whether the volume is encrypted. Default to true"
+            },
+            "iops": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Provisioned IOPS for the volume."
+            },
+            "throughput": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Throughput for the volume in MiB/s."
+            },
+            "volume_size": {
+              "type": "number",
+              "description": "Size of the volume in GiB. Default to 30"
+            },
+            "volume_type": {
+              "type": "string",
+              "description": "Type of the volume (e.g., gp3, gp2). Default to gp3"
+            }
+          },
+          "required": [
+            "delete_on_termination",
+            "encrypted",
+            "iops",
+            "throughput",
+            "volume_size",
+            "volume_type"
+          ]
+        },
+        "custom_role_statements": {
+          "type": [
+            "array"
+          ],
+          "description": "Custom IAM role statements",
+          "additionalProperties": false,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Effect": {
+                "type": "string",
+                "description": "The effect of the IAM policy statement (e.g., Allow, Deny)"
+              },
+              "Action": {
+                "type": "array",
+                "description": "List of actions the policy allows or denies",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "Resource": {
+                "type": "array",
+                "description": "List of resources the policy applies to",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "Effect",
+              "Action",
+              "Resource"
+            ]
+          }
+        },
+        "tags": {
+          "type": "object",
+          "description": "this is additional tags that you need to add if the user specified, don't add tags already added in required tags.",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "ami",
+        "instance_type",
+        "required_tags",
+        "associate_public_ip_address",
+        "key_name",
+        "secrets_names",
+        "distro",
+        "spot_enabled",
+        "spot_instance_type",
+        "valid_until",
+        "metadata",
+        "root_block_device",
+        "instance_interruption_behavior",
+        "arch",
+        "user_data",
+        "instance_initiated_shutdown_behavior",
+        "custom_role_statements",
+        "ami_inputs"
+      ]
+    },
+    "sg": {
+      "type": "object",
+      "description": "Configuration for security groups.",
+      "additionalProperties": false,
+      "properties": {
+        "sg_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "provide it if the used specified a name for it."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Description of the security group."
+        },
+        "required_tags": {
+          "type": "object",
+          "description": "Mandatory tags that must be applied to all resources. if not induced from the prompt, return error for all the request and ask for them to be specified",
+          "additionalProperties": false,
+          "properties": {
+            "project": {
+              "type": "string",
+              "description": "The project name."
+            },
+            "component": {
+              "type": "string",
+              "description": "The component name."
+            }
+          },
+          "required": [
+            "project",
+            "component"
+          ]
+        },
+        "ingress_rules": {
+          "type": [
+            "array"
+          ],
+          "description": "List of regular ingress rules, this can be empty array",
+          "additionalProperties": false,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cidr_blocks": {
+                "type": "array",
+                "description": "IPv4 CIDR blocks.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": {
+                "type": "string",
+                "description": "Description of the ingress rule."
+              },
+              "from_port": {
+                "type": "number",
+                "description": "Starting port for ingress traffic."
+              },
+              "to_port": {
+                "type": "number",
+                "description": "Ending port for ingress traffic."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol for ingress traffic. If specified -1 then set from_port and to_port to 0"
+              }
+            },
+            "required": [
+              "cidr_blocks",
+              "description",
+              "from_port",
+              "to_port",
+              "protocol"
+            ]
+          }
+        },
+        "egress_rules": {
+          "type": [
+            "array"
+          ],
+          "description": "List of regular ingress rules, this can be empty array",
+          "additionalProperties": false,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cidr_blocks": {
+                "type": "array",
+                "description": "IPv4 CIDR blocks.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ipv6_cidr_blocks": {
+                "type": "array",
+                "description": "IPv6 CIDR blocks.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "prefix_list_ids": {
+                "type": "array",
+                "description": "array of allow prefix ids, only supply it if the user specified an id.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": {
+                "type": "string",
+                "description": "Description of the ingress rule."
+              },
+              "from_port": {
+                "type": "number",
+                "description": "Starting port for ingress traffic."
+              },
+              "to_port": {
+                "type": "number",
+                "description": "Ending port for ingress traffic."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol for ingress traffic. If specified -1 then set from_port and to_port to 0"
+              }
+            },
+            "required": [
+              "cidr_blocks",
+              "ipv6_cidr_blocks",
+              "prefix_list_ids",
+              "description",
+              "from_port",
+              "to_port",
+              "protocol"
+            ]
+          }
+        },
+        "ingress_sg": {
+          "type": "object",
+          "description": "Map of security group names and their ingress rules. It can be empty object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string",
+                "description": "Description of the security group rule."
+              },
+              "from_port": {
+                "type": "number",
+                "description": "Starting port for the ingress rule."
+              },
+              "to_port": {
+                "type": "number",
+                "description": "Ending port for the ingress rule."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol to be used (e.g., TCP, UDP, ICMP). If specified -1 then set from_port and to_port to 0"
+              },
+              "vpc_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Optional VPC ID for the security group rule. leave null if not specified directly in the promt"
+              }
+            },
+            "required": [
+              "description",
+              "from_port",
+              "to_port",
+              "protocol",
+              "vpc_id"
+            ]
+          }
+        },
+        "ingress_sg_ids": {
+          "type": "array",
+          "description": "List of ingress security group rules. It can left unspecified",
+          "additionalProperties": false,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cidr_blocks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of IPv4 CIDR blocks to allow traffic from."
+              },
+              "prefix_list_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of AWS prefix list IDs for allowed traffic sources."
+              },
+              "security_groups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of security group IDs allowed to access."
+              },
+              "description": {
+                "type": "string",
+                "description": "Description of the ingress rule."
+              },
+              "from_port": {
+                "type": "number",
+                "description": "Starting port of the ingress rule."
+              },
+              "to_port": {
+                "type": "number",
+                "description": "Ending port of the ingress rule."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol for the rule (e.g., TCP, UDP, ICMP)."
+              }
+            },
+            "required": [
+              "cidr_blocks",
+              "prefix_list_ids",
+              "security_groups",
+              "description",
+              "from_port",
+              "to_port",
+              "protocol"
+            ]
+          }
+        }
+      },
+      "required": [
+        "sg_name",
+        "description",
+        "required_tags",
+        "ingress_rules",
+        "egress_rules",
+        "ingress_sg_ids"
+      ]
+    }
+  },
+  "required": [
+    "ec2",
+    "sg"
+  ]
+}

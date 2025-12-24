@@ -1,0 +1,537 @@
+{
+  "name": "lb_terragrunt_input_file",
+  "description": "create a loadbalancer, security group, private dns record, and cloudfront vpc endpoint terragrunt inputs",
+  "strict": true,
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "private-dns-record": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Configuration for a private DNS record.",
+      "properties": {
+        "linked_dependency": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "this will hold the list of names of the dependency resource that we will read the target domain from",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The name of the dependent resource."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "record": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "Details of the DNS record.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Name of the DNS record."
+            },
+            "type": {
+              "type": "string",
+              "description": "Type of the DNS record, such as A, CNAME, etc."
+            },
+            "alias": {
+              "type": "object",
+              "description": "Alias target for the DNS record, if applicable.",
+              "properties": {
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "zone_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "evaluate_target_health": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "evaluate_target_health",
+                "zone_id",
+                "name"
+              ]
+            },
+            "ttl": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Time to live (TTL) for the DNS record. Must be null if the record is an alias."
+            },
+            "records": {
+              "type": "array",
+              "description": "List of DNS record values.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "set_identifier": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "An optional identifier for distinguishing between multiple records."
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "alias",
+            "set_identifier",
+            "ttl",
+            "records"
+          ]
+        },
+        "zone_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "this will hold the zone id of the target domain, null if not specified"
+        }
+      },
+      "required": [
+        "linked_dependency",
+        "record",
+        "zone_id"
+      ]
+    },
+    "cloud-front-vpc-endpoint": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Configuration for a CloudFront VPC endpoint.",
+      "properties": {
+        "http_port": {
+          "type": "integer",
+          "description": "Port number for HTTP traffic."
+        },
+        "https_port": {
+          "type": "integer",
+          "description": "Port number for HTTPS traffic."
+        },
+        "origin_protocol_policy": {
+          "type": "string",
+          "description": "Protocol policy for origin requests, such as 'https-only'."
+        },
+        "origin_ssl_protocols": {
+          "type": "array",
+          "description": "List of supported SSL protocols for the origin.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_tags": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Mandatory tags for resource identification.",
+          "properties": {
+            "project": {
+              "type": "string",
+              "description": "Name of the project."
+            },
+            "component": {
+              "type": "string",
+              "description": "Component name, such as 'lb' for load balancer."
+            }
+          },
+          "required": [
+            "project",
+            "component"
+          ]
+        }
+      },
+      "required": [
+        "http_port",
+        "https_port",
+        "origin_protocol_policy",
+        "origin_ssl_protocols",
+        "required_tags"
+      ]
+    },
+    "lb": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Load balancer configuration.",
+      "properties": {
+        "internal": {
+          "type": "boolean",
+          "description": "Indicates if the load balancer is internal."
+        },
+        "idle_timeout": {
+          "type": "integer",
+          "description": "Idle timeout in seconds for the load balancer."
+        },
+        "certificates": {
+          "type": "object",
+          "description": "SSL certificates mapped by port number and the values are the domain names",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "listeners": {
+          "type": "array",
+          "description": "List of listener configurations for the load balancer.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "port": {
+                "type": "integer",
+                "description": "Port number for the listener."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol type for the listener, such as HTTP or HTTPS."
+              }
+            },
+            "required": [
+              "port",
+              "protocol"
+            ]
+          }
+        },
+        "required_tags": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Mandatory tags for the load balancer.",
+          "properties": {
+            "project": {
+              "type": "string",
+              "description": "Name of the project."
+            },
+            "component": {
+              "type": "string",
+              "description": "Component name, typically 'lb' for load balancer."
+            }
+          },
+          "required": [
+            "project",
+            "component"
+          ]
+        },
+        "security_group_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "List of security group IDs associated with the load balancer.",
+          "items": {
+            "type": "string",
+            "description": "The ID of a security group."
+          }
+        },
+        "subnets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "List of subnet IDs associated with the load balancer.",
+          "items": {
+            "type": "string",
+            "description": "The ID of a subnet."
+          }
+        },
+        "is_public": {
+          "type": "boolean",
+          "description": "Indicates if the load balancer is public."
+        }
+      },
+      "required": [
+        "internal",
+        "idle_timeout",
+        "listeners",
+        "required_tags",
+        "is_public",
+        "security_group_ids",
+        "subnets"
+      ]
+    },
+    "sg": {
+      "type": "object",
+      "description": "Configuration for security groups.",
+      "additionalProperties": false,
+      "properties": {
+        "sg_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "provide it if the used specified a name for it."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Description of the security group."
+        },
+        "required_tags": {
+          "type": "object",
+          "description": "Mandatory tags that must be applied to all resources. if not induced from the prompt, return error for all the request and ask for them to be specified",
+          "additionalProperties": false,
+          "properties": {
+            "project": {
+              "type": "string",
+              "description": "The project name."
+            },
+            "component": {
+              "type": "string",
+              "description": "The component name."
+            }
+          },
+          "required": [
+            "project",
+            "component"
+          ]
+        },
+        "ingress_rules": {
+          "type": [
+            "array"
+          ],
+          "description": "List of regular ingress rules, this can be empty array",
+          "additionalProperties": false,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cidr_blocks": {
+                "type": "array",
+                "description": "IPv4 CIDR blocks.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": {
+                "type": "string",
+                "description": "Description of the ingress rule."
+              },
+              "from_port": {
+                "type": "number",
+                "description": "Starting port for ingress traffic."
+              },
+              "to_port": {
+                "type": "number",
+                "description": "Ending port for ingress traffic."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol for ingress traffic. If specified -1 then set from_port and to_port to 0"
+              }
+            },
+            "required": [
+              "cidr_blocks",
+              "description",
+              "from_port",
+              "to_port",
+              "protocol"
+            ]
+          }
+        },
+        "egress_rules": {
+          "type": [
+            "array"
+          ],
+          "description": "List of regular ingress rules, this can be empty array",
+          "additionalProperties": false,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cidr_blocks": {
+                "type": "array",
+                "description": "IPv4 CIDR blocks.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ipv6_cidr_blocks": {
+                "type": "array",
+                "description": "IPv6 CIDR blocks.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "prefix_list_ids": {
+                "type": "array",
+                "description": "array of allow prefix ids, only supply it if the user specified an id.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": {
+                "type": "string",
+                "description": "Description of the ingress rule."
+              },
+              "from_port": {
+                "type": "number",
+                "description": "Starting port for ingress traffic."
+              },
+              "to_port": {
+                "type": "number",
+                "description": "Ending port for ingress traffic."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol for ingress traffic. If specified -1 then set from_port and to_port to 0"
+              }
+            },
+            "required": [
+              "cidr_blocks",
+              "ipv6_cidr_blocks",
+              "prefix_list_ids",
+              "description",
+              "from_port",
+              "to_port",
+              "protocol"
+            ]
+          }
+        },
+        "ingress_sg": {
+          "type": "object",
+          "description": "Map of security group names and their ingress rules. It can be empty object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string",
+                "description": "Description of the security group rule."
+              },
+              "from_port": {
+                "type": "number",
+                "description": "Starting port for the ingress rule."
+              },
+              "to_port": {
+                "type": "number",
+                "description": "Ending port for the ingress rule."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol to be used (e.g., TCP, UDP, ICMP). If specified -1 then set from_port and to_port to 0"
+              },
+              "vpc_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Optional VPC ID for the security group rule. leave null if not specified directly in the promt"
+              }
+            },
+            "required": [
+              "description",
+              "from_port",
+              "to_port",
+              "protocol",
+              "vpc_id"
+            ]
+          }
+        },
+        "ingress_sg_ids": {
+          "type": "array",
+          "description": "List of ingress security group rules. It can left unspecified",
+          "additionalProperties": false,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cidr_blocks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of IPv4 CIDR blocks to allow traffic from."
+              },
+              "prefix_list_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of AWS prefix list IDs for allowed traffic sources."
+              },
+              "security_groups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of security group IDs allowed to access."
+              },
+              "description": {
+                "type": "string",
+                "description": "Description of the ingress rule."
+              },
+              "from_port": {
+                "type": "number",
+                "description": "Starting port of the ingress rule."
+              },
+              "to_port": {
+                "type": "number",
+                "description": "Ending port of the ingress rule."
+              },
+              "protocol": {
+                "type": "string",
+                "description": "Protocol for the rule (e.g., TCP, UDP, ICMP)."
+              }
+            },
+            "required": [
+              "cidr_blocks",
+              "prefix_list_ids",
+              "security_groups",
+              "description",
+              "from_port",
+              "to_port",
+              "protocol"
+            ]
+          }
+        }
+      },
+      "required": [
+        "sg_name",
+        "description",
+        "required_tags",
+        "ingress_rules",
+        "egress_rules",
+        "ingress_sg_ids"
+      ]
+    }
+  },
+  "required": [
+    "private-dns-record",
+    "cloud-front-vpc-endpoint",
+    "lb",
+    "sg"
+  ]
+}

@@ -1,0 +1,39 @@
+{{template "header" .}}
+<div class="py-12 flex justify-center">
+  <div class="px-8 py-8 bg-white rounded shadow">
+    <h1 class="pt-4 pb-8 text-center text-3xl font-bold text-gray-900">
+      Welcome To Terragrunt Generator!
+    </h1>
+    <form action="/tg/suggest" method="post">
+      <div class="hidden">
+        {{ csrfField }}
+      </div>
+      <div class="py-2">
+        <label for="user_prompt" class="text-sm font-semibold text-gray-800">
+          Enter your prompt
+        </label>
+        <textarea
+          name="user_prompt"
+          id="user_prompt"
+          rows="5"
+          cols="40"
+          placeholder="I need ..."
+          required
+          autocomplete="prouser_promptmpt"
+          class="resize rounded-md"
+        ></textarea>
+      </div>
+      <div class="py-4">
+        <button
+          class="w-full py-4 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded font-bold text-lg"
+        >
+          Give me suggestion
+        </button>
+      </div>
+      {{if .Result}}
+      <p>{{.Result}}"</p>
+      {{ end }}
+    </form>
+  </div>
+</div>
+{{template "footer" .}}
